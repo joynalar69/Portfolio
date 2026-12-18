@@ -350,6 +350,17 @@
 
   /* progress bar */
   .scroll-progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--c-web),var(--c-design),var(--c-app),var(--c-marketing),var(--c-it));z-index:1000;width:0%;}
+
+  /* ---------- CONFETTI CURSOR TRAIL ---------- */
+  #confetti-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 1001;
+  }
 </style>
 </head>
 <body>
@@ -841,6 +852,7 @@
 
 <a class="float-wa" href="https://wa.me/8801679338669" target="_blank" aria-label="Chat on WhatsApp"><i class="fab fa-whatsapp"></i></a>
 <button class="back-top" id="backTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+<canvas id="confetti-canvas"></canvas>
 
 <script>
   /* Hamburger */
@@ -937,6 +949,76 @@
     }
     setTimeout(() => btn.innerHTML = original, 2600);
   });
+
+  /* Confetti cursor trail */
+  const confettiCanvas = document.getElementById('confetti-canvas');
+  const ctx = confettiCanvas.getContext('2d');
+
+  let cWidth = confettiCanvas.width = window.innerWidth;
+  let cHeight = confettiCanvas.height = window.innerHeight;
+
+  window.addEventListener('resize', () => {
+    cWidth = confettiCanvas.width = window.innerWidth;
+    cHeight = confettiCanvas.height = window.innerHeight;
+  });
+
+  const confettiColors = ['#2e8ce0', '#ef5586', '#8b5cf6', '#1fb579', '#f0a324'];
+  const particles = [];
+
+  class ConfettiParticle {
+    constructor(x, y) {
+      this.x = x;
+      this.y = y;
+      this.size = Math.random() * 6 + 3;
+      this.color = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+      this.vx = (Math.random() - 0.5) * 4;
+      this.vy = (Math.random() - 0.5) * 4 - 1;
+      this.gravity = 0.1;
+      this.rotation = Math.random() * 360;
+      this.rotationSpeed = (Math.random() - 0.5) * 10;
+      this.life = 1;
+      this.decay = Math.random() * 0.02 + 0.015;
+    }
+
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      this.vy += this.gravity;
+      this.rotation += this.rotationSpeed;
+      this.life -= this.decay;
+    }
+
+    draw() {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate((this.rotation * Math.PI) / 180);
+      ctx.globalAlpha = Math.max(this.life, 0);
+      ctx.fillStyle = this.color;
+      ctx.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
+      ctx.restore();
+    }
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    for (let i = 0; i < 3; i++) {
+      particles.push(new ConfettiParticle(e.clientX, e.clientY));
+    }
+  });
+
+  function animateConfetti() {
+    ctx.clearRect(0, 0, cWidth, cHeight);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.update();
+      p.draw();
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+    requestAnimationFrame(animateConfetti);
+  }
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    animateConfetti();
+  }
 </script>
 </body>
 </html>
