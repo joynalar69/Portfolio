@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Agbalumo&display=swap" rel="stylesheet">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
@@ -39,19 +38,22 @@
   }
 
   *{margin:0;padding:0;box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
+  /* FIX: scroll-padding so sticky navbar doesn't cover section titles when jumping to anchors */
+  html{scroll-behavior:smooth;scroll-padding-top:80px;}
   body{
     font-family:'Inter',system-ui,sans-serif;
     background:var(--paper);
     color:var(--ink);
     line-height:1.6;
     -webkit-font-smoothing:antialiased;
+    overflow-x:hidden; /* FIX: prevent accidental sideways scroll */
   }
   a{color:inherit;text-decoration:none;}
   ul{list-style:none;}
   img{max-width:100%;display:block;}
-  h1,h2,h3,h4{font-family:'Agbalumo',sans-serif;letter-spacing:-0.01em;font-weight: 200;
-  font-style: normal;}
+  /* FIX: Agbalumo only exists in weight 400. Weight 200/700 made the browser fake it (blurry/faux bold). */
+  h1,h2,h3,h4{font-family:'Agbalumo',sans-serif;letter-spacing:-0.01em;font-weight:400;
+  font-style:normal;font-synthesis:none;}
   .container{max-width:1180px;margin:0 auto;padding:0 clamp(1.25rem,4vw,2.5rem);}
   section{padding:clamp(4rem,8vw,6.5rem) 0;}
   :focus-visible{outline:2.5px solid var(--brand);outline-offset:3px;border-radius:4px;}
@@ -108,8 +110,9 @@
       flex-direction:column;align-items:flex-start;padding:1.4rem clamp(1.25rem,4vw,2.5rem) 2rem;
       gap:1.1rem;border-bottom:1px solid var(--line);
       transform:translateY(-12px);opacity:0;pointer-events:none;transition:.25s ease;
+      visibility:hidden; /* FIX: hidden menu links were still keyboard-focusable */
     }
-    .nav-links.open{transform:translateY(0);opacity:1;pointer-events:auto;}
+    .nav-links.open{transform:translateY(0);opacity:1;pointer-events:auto;visibility:visible;}
     .hire-btn{width:100%;justify-content:center;}
   }
 
@@ -177,10 +180,12 @@
 
   /* ---------- MARQUEE (client/company strip) ---------- */
   .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:1.4rem 0;background:var(--paper-dim);}
-  .strip-track{display:flex;gap:3.2rem;white-space:nowrap;animation:scroll 26s linear infinite;width:max-content;}
+  /* FIX: added padding-right equal to the gap so the -50% loop is seamless (no jump) */
+  .strip-track{display:flex;gap:3.2rem;padding-right:3.2rem;white-space:nowrap;animation:scroll 26s linear infinite;width:max-content;}
   .strip-track span{font-family:'Space Grotesk',sans-serif;font-weight:600;color:var(--ink-soft);font-size:1rem;display:inline-flex;align-items:center;gap:.5rem;}
   .strip-track span i{color:var(--c-it);}
   @keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  @media (prefers-reduced-motion: reduce){.strip-track{animation:none;}}
 
   /* ---------- ABOUT ---------- */
   .about-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:3rem;}
@@ -341,11 +346,12 @@
     background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;
     box-shadow:0 10px 24px -6px rgba(37,211,102,.6);z-index:998;
   }
-  .float-wa::after{content:"";position:absolute;inset:0;border-radius:50%;background:#25d366;opacity:.55;animation:pulse 1.8s infinite;}
+  .float-wa::after{content:"";position:absolute;inset:0;border-radius:50%;background:#25d366;opacity:.55;animation:pulse 1.8s infinite;z-index:-1;}
   .back-top{
-    position: fixed; bottom: 5.6rem; right: 2rem; width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;
+    position: fixed; bottom: 5.6rem; right: 1.6rem; width:56px;height:44px;border-radius:50%;background:var(--ink);color:#fff;
     display:flex;align-items:center;justify-content:center;z-index:998;opacity:0;pointer-events:none;transition:.3s;border:none;cursor:pointer;
   }
+  .back-top{width:44px;right:calc(1.6rem + 6px);} /* FIX: centered exactly above the WhatsApp button */
   .back-top.show{opacity:1;pointer-events:auto;}
 
   /* progress bar */
@@ -373,12 +379,13 @@
       <span class="chips"><span style="background:var(--c-web)"></span><span style="background:var(--c-design)"></span><span style="background:var(--c-app)"></span><span style="background:var(--c-marketing)"></span><span style="background:var(--c-it)"></span></span>
       Joynal<span style="color:var(--brand)">.</span>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks"><i class="fas fa-bars"></i></button>
     <div class="nav-links" id="navLinks">
       <a href="#about">About</a>
       <a href="#services">Services</a>
       <a href="#skills">Skills</a>
       <a href="#projects">Projects</a>
+      <a href="#team">Team</a>
       <a href="#experience">Experience</a>
       <a href="#contact">Contact</a>
       <a href="https://drive.google.com/uc?export=download&id=14S9mFU2V7ehP_O1lS2iMDypC7Ht9I1EE" class="hire-btn"><i class="fas fa-download"></i> Resume</a>
@@ -891,8 +898,9 @@
           <form id="contactForm" action="https://formspree.io/f/xblkkkjq" method="POST">
             <div class="form-field"><label for="fname">Your name</label><input id="fname" name="name" type="text" placeholder="Full name" required></div>
             <div class="form-field"><label for="femail">Your email</label><input id="femail" name="email" type="email" placeholder="you@email.com" required></div>
-			<div class="form-field"><label for="fname">Whats App / Mobile number</label><input id="fname" name="name" type="tel" placeholder="Whats App / Mobile Number" required></div>
-			<div class="form-field"><label for="fname">Address</label><input id="fname" name="name" type="text" placeholder="Address"></div>
+            <!-- FIX: these two fields reused id="fname" and name="name", so phone/address overwrote the name and labels pointed to the wrong input -->
+            <div class="form-field"><label for="fphone">Whats App / Mobile number</label><input id="fphone" name="phone" type="tel" placeholder="Whats App / Mobile Number" required></div>
+            <div class="form-field"><label for="faddress">Address</label><input id="faddress" name="address" type="text" placeholder="Address"></div>
             <div class="form-field"><label for="fmsg">Message</label><textarea id="fmsg" name="message" rows="4" placeholder="Tell me about your project" required></textarea></div>
             <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Send message</button>
           </form>
@@ -912,20 +920,33 @@
 
 <a class="float-wa" href="https://wa.me/8801679338669" target="_blank" aria-label="Chat on WhatsApp"><i class="fab fa-whatsapp"></i></a>
 <button class="back-top" id="backTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
-<canvas id="confetti-canvas"></canvas>
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
 <script>
   /* Hamburger */
   const hamburger = document.getElementById('hamburgerBtn');
   const navLinks = document.getElementById('navLinks');
-  hamburger.addEventListener('click', () => navLinks.classList.toggle('open'));
-  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+  hamburger.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+  }));
 
-  /* Scroll reveal */
+  /* Scroll reveal
+     FIX: threshold .15 on very tall elements (the project grid on phones) can never be reached,
+     so the whole Projects grid stayed invisible. Threshold 0 + rootMargin fixes it. */
   const reveals = document.querySelectorAll('.reveal');
   const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-  }, { threshold: 0.15 });
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
   reveals.forEach(el => io.observe(el));
 
   /* Skill bar fill on view */
@@ -987,10 +1008,11 @@
   const backTop = document.getElementById('backTop');
   window.addEventListener('scroll', () => {
     const h = document.documentElement;
-    const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    const max = h.scrollHeight - h.clientHeight;
+    const scrolled = max > 0 ? (h.scrollTop / max) * 100 : 0; /* FIX: avoid divide-by-zero */
     progress.style.width = scrolled + '%';
     backTop.classList.toggle('show', h.scrollTop > 500);
-  });
+  }, { passive: true });
   backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
   /* Contact form (Formspree AJAX) */
@@ -999,6 +1021,7 @@
     e.preventDefault();
     const btn = form.querySelector('button');
     const original = btn.innerHTML;
+    btn.disabled = true; /* FIX: prevent double submits while sending */
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
     try {
       const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
@@ -1007,8 +1030,11 @@
     } catch (err) {
       btn.innerHTML = 'Network error';
     }
-    setTimeout(() => btn.innerHTML = original, 2600);
+    setTimeout(() => { btn.innerHTML = original; btn.disabled = false; }, 2600);
   });
+
+  /* Security: external links opened in a new tab should not get access to this page */
+  document.querySelectorAll('a[target="_blank"]').forEach(a => a.setAttribute('rel', 'noopener noreferrer'));
 
   /* Confetti cursor trail */
   const confettiCanvas = document.getElementById('confetti-canvas');
@@ -1024,6 +1050,7 @@
 
   const confettiColors = ['#2e8ce0', '#ef5586', '#8b5cf6', '#1fb579', '#f0a324'];
   const particles = [];
+  let animating = false;
 
   class ConfettiParticle {
     constructor(x, y) {
@@ -1059,11 +1086,18 @@
     }
   }
 
-  window.addEventListener('mousemove', (e) => {
-    for (let i = 0; i < 3; i++) {
-      particles.push(new ConfettiParticle(e.clientX, e.clientY));
-    }
-  });
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* FIX: confetti was spawned even with reduced-motion on (particles piled up, never drawn),
+     and the animation loop ran forever even when idle. Now it only runs while particles exist. */
+  if (!reduceMotion) {
+    window.addEventListener('mousemove', (e) => {
+      for (let i = 0; i < 3; i++) {
+        particles.push(new ConfettiParticle(e.clientX, e.clientY));
+      }
+      if (!animating) { animating = true; requestAnimationFrame(animateConfetti); }
+    });
+  }
 
   function animateConfetti() {
     ctx.clearRect(0, 0, cWidth, cHeight);
@@ -1073,11 +1107,11 @@
       p.draw();
       if (p.life <= 0) particles.splice(i, 1);
     }
-    requestAnimationFrame(animateConfetti);
-  }
-
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    animateConfetti();
+    if (particles.length) {
+      requestAnimationFrame(animateConfetti);
+    } else {
+      animating = false;
+    }
   }
 </script>
 </body>
